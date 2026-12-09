@@ -2,21 +2,36 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache"; // für das Neuladen der Seite
 import { watchlist } from "./watchlist-store"; // Import des geteilten Speichers
+import Search from "./Search";
 
 type Show = { id: number; name: string; image: { medium: string } | null };
 
 async function addToWatchlist(name: string) {
-  "use server";
-  watchlist.push(name);
-  revalidatePath("/shows");
+    "use server";
+    watchlist.push(name);
+    revalidatePath("/shows");
 }
 
-export default async function ShowsPage() {
-    const res = await fetch("https://api.tvmaze.com/shows?page=0");
-    const shows: Show[] = await res.json(); // dieser Endpoint liefert ein Array direkt
+export default async function ShowsPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ q?: string }>;
+}) {
+    const { q } = await searchParams; // ?q=breaking
+
+    let shows: Show[];
+    if (q) {
+        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${q}`);
+        const data: { show: Show }[] = await res.json(); // [{ score, show }, ...]
+        shows = data.map((d) => d.show);
+    } else {
+        const res = await fetch("https://api.tvmaze.com/shows?page=0");
+        shows = ((await res.json()) as Show[]).slice(0, 24);
+    }
 
     return (
         <>
+            <Search />
             <ul>
                 {shows.map((show) => (
                     <li key={show.id}>

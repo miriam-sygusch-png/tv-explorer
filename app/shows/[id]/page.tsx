@@ -3,41 +3,59 @@
 import LikeButton from "../LikeButton";
 
 type Show = {
-  id: number;
-  name: string;
-  genres: string[];
-  premiered: string | null;
-  rating: { average: number | null };
-  image: { medium: string } | null;
+    id: number;
+    name: string;
+    genres: string[];
+    premiered: string | null;
+    rating: { average: number | null };
+    image: { medium: string } | null;
 };
 
 // Dynamischer Tab-Titel
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
-  const show: Show = await res.json();
+    const { id } = await params;
+    const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
 
-  return {
-    title: `#${id} ${show.name}`, // oder einfach nur: title: show.name
-  };
+    if (!res.ok) {
+        return {
+            title: `Serie #${id} nicht gefunden`,
+        };
+    }
+
+    const show: Show = await res.json();
+
+
+    return {
+        title: `#${id} ${show.name}`, // oder einfach nur: title: show.name
+    };
 }
 
 export default async function ShowDetail({
-  params,
+    params,
 }: {
-  params: Promise<{ id: string }>;
+    params: Promise<{ id: string }>;
 }) {
-  const { id } = await params; // im App Router ist params ein Promise -> await
-  const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
-  const show: Show = await res.json();
+    const { id } = await params; // im App Router ist params ein Promise -> await
+    const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
 
-  return (
-    <article>
-      <h1>{show.name} (#{show.id})</h1>
-      {show.image && <img src={show.image.medium} alt={show.name} />}
-      <LikeButton />
-      <p>Genres: {show.genres.join(", ") || "—"}</p>
-      <p>Premiered: {show.premiered ?? "—"} · Rating: {show.rating.average ?? "—"}</p>
-    </article>
-  );
+    if (!res.ok) {
+        return (
+            <article>
+                <h1>Serie #{id} nicht gefunden</h1>
+                <p>Diese ID existiert leider nicht! Klick noch einmal auf Random!</p>
+            </article>
+        );
+    }
+
+    const show: Show = await res.json();
+
+    return (
+        <article>
+            <h1>{show.name} (#{show.id})</h1>
+            {show.image && <img src={show.image.medium} alt={show.name} />}
+            <LikeButton />
+            <p>Genres: {show.genres.join(", ") || "—"}</p>
+            <p>Premiered: {show.premiered ?? "—"} · Rating: {show.rating.average ?? "—"}</p>
+        </article>
+    );
 }
