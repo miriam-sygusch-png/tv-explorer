@@ -11,6 +11,17 @@ type Show = {
   image: { medium: string } | null;
 };
 
+// Dynamischer Tab-Titel
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
+  const show: Show = await res.json();
+
+  return {
+    title: `#${id} ${show.name}`, // oder einfach nur: title: show.name
+  };
+}
+
 export default async function ShowDetail({
   params,
 }: {
