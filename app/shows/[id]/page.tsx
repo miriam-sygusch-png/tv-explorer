@@ -1,4 +1,7 @@
 // app/shows/[id]/page.tsx
+
+import LikeButton from "../LikeButton";
+
 type Show = {
   id: number;
   name: string;
@@ -21,6 +24,7 @@ export default async function ShowDetail({
     <article>
       <h1>{show.name} (#{show.id})</h1>
       {show.image && <img src={show.image.medium} alt={show.name} />}
+      <LikeButton />
       <p>Genres: {show.genres.join(", ") || "—"}</p>
       <p>Premiered: {show.premiered ?? "—"} · Rating: {show.rating.average ?? "—"}</p>
     </article>
