@@ -1,15 +1,16 @@
 // app/shows/page.tsx
 import Link from "next/link";
 import { revalidatePath } from "next/cache"; // für das Neuladen der Seite
-import { watchlist } from "./watchlist-store"; // Import des geteilten Speichers
+//import { watchlist } from "./watchlist-store"; // Import des geteilten Speichers
+import { addToWatchlist as addToWatchlistDB } from "./watchlist-store";
 import Search from "./Search";
 
 type Show = { id: number; name: string; image: { medium: string } | null };
 
 async function addToWatchlist(name: string) {
     "use server";
-    watchlist.push(name);
-    revalidatePath("/shows");
+    await addToWatchlistDB(name);
+    revalidatePath("/shows/watchlist");
 }
 
 export default async function ShowsPage({
