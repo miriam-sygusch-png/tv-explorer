@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavLink from "next/link";
 import RandomButton from "./RandomButton";
+import { AuthStatus } from "./components/AuthStatus";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <header>📺 My TV Explorer</header>
+        <AuthStatus />
         <nav>
           <NavLink href="/shows">Shows (Link)</NavLink>
           <RandomButton />
